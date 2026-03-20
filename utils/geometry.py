@@ -16,16 +16,19 @@ def calculate_thread(segments=12, loops=2, radius=1, depth=0.1, h1=0.2, h2=0.0, 
 
     height = h1 + h2 + h3 + h4
 
+    target_radius = radius + depth   # depth can be negative
+    delta = target_radius - radius   # signed difference
+
     # fade determines how many of the segments falloff
     falloff = segments * fade
 
     # create profile coords, there are 3-5 coords, depending on the h2 and h4 "spacer values"
     profile = [Vector((radius, 0, 0))]
-    profile.append(Vector((radius + depth, 0, h1)))
+    profile.append(Vector((target_radius, 0, h1)))
 
     if h2 > 0:
-        profile.append(Vector((radius + depth, 0, h1 + h2)))
-
+        profile.append(Vector((target_radius, 0, h1 + h2)))
+    
     profile.append(Vector((radius, 0, h1 + h2 + h3)))
 
     if h4 > 0:
@@ -52,9 +55,9 @@ def calculate_thread(segments=12, loops=2, radius=1, depth=0.1, h1=0.2, h2=0.0, 
 
                 # the radius for individual points is always the x coord, except when adjusting the falloff for the first or last segments
                 if loop == 0 and segment <= falloff and pidx in ([1, 2] if h2 else [1]):
-                    r = radius + depth * segment / falloff
+                    r = radius + delta * (segment / falloff)
                 elif loop == loops - 1 and segments - segment <= falloff and pidx in ([1, 2] if h2 else [1]):
-                    r = radius + depth * (segments - segment) / falloff
+                    r = radius + delta * ((segments - segment) / falloff)
                 else:
                     r = co.x
 
